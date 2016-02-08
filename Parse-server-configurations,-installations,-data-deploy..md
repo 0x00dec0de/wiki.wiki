@@ -229,7 +229,7 @@ Change the next settings:
 var api = new ParseServer({
   
   // Connection string URI for your MongoDB.
-  databaseURI: 'mongodb://your.mongo.uri',
+  databaseURI: 'mongodb://USERNAME:PASSWORD@HOST:PORT/DATABASE_NAME',
   
   // Path to your app’s Cloud Code
   cloud: './cloud/main.js',
