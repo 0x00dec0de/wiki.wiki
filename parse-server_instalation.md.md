@@ -1,2 +1,91 @@
 ## Setup and configure the parse-server. 
 
+Before starting you need have a running clean installation VPS.  
+You can make this using the services providers like:  
+[vultr.com](http://vultr.com)  
+[digitalocean.com](http://digitalocean.com)  
+[aws.amazon.com](https://aws.amazon.com)  
+etc..   
+
+I use ubuntu 14.04 LTS x64     
+You can use any one of a linux distributive, but i'm wrote this instructions for ubuntu. 
+IMPORTANT: OS will be x86_64 arch.
+   
+Ok, so let's start...
+
+#### Setup MongoDB
+First action what we do it's installing and configuring MongoDB.   
+Go to [MongoDB site](https://docs.mongodb.org/manual/administration/install-on-linux/) and choose linux distributive what you use. 
+
+```
+apt-key adv --keyserver hkp://keyserver.ubuntu.com:80 --recv EA312927
+echo "deb http://repo.mongodb.org/apt/ubuntu trusty/mongodb-org/3.2 multiverse" | sudo tee /etc/apt/sources.list.d/mongodb-org-3.2.list
+apt-get update
+apt-get install -y mongodb-org
+```
+Ok after instalation we will be configure mongo.
+After login to mongo console you see:
+``
+mongo
+``
+ Output example: 
+```
+For interactive help, type "help".
+For more comprehensive documentation, see
+	http://docs.mongodb.org/
+Questions? Try the support group
+	http://groups.google.com/group/mongodb-user
+Server has startup warnings: 
+2016-02-08T11:06:52.868+0000 I CONTROL  [initandlisten] 
+2016-02-08T11:06:52.868+0000 I CONTROL  [initandlisten] ** WARNING: /sys/kernel/mm/transparent_hugepage/enabled is 'always'.
+2016-02-08T11:06:52.868+0000 I CONTROL  [initandlisten] **        We suggest setting it to 'never'
+2016-02-08T11:06:52.868+0000 I CONTROL  [initandlisten] 
+2016-02-08T11:06:52.868+0000 I CONTROL  [initandlisten] ** WARNING: /sys/kernel/mm/transparent_hugepage/defrag is 'always'.
+2016-02-08T11:06:52.868+0000 I CONTROL  [initandlisten] **        We suggest setting it to 'never'
+2016-02-08T11:06:52.868+0000 I CONTROL  [initandlisten]
+```
+
+But before edit ``/etc/init/mongod.conf``, we need set up authentication credentials for the database connections.   
+Open mongodb shell on you server:  
+
+```
+mongo
+```
+Select database: 
+```
+use admin
+```
+And run following query, where change "USER" and "PASSWORD" on your own.  
+```
+db.createUser({user:"USER", pwd:"PASSWORD", roles:[{role:"root", db:"admin"}]})
+```
+Fix the warnings. 
+```
+cp /etc/init/mongod.conf{,.bk}
+vim /etc/init/mongod.conf
+```
+Diff ``  diff -U 2 /etc/init/mongod.conf.bk /etc/init/mongod.conf ``
+```
+--- /etc/init/mongod.conf.bk	2016-02-08 12:04:36.975788826 +0000
++++ /etc/init/mongod.conf	2016-02-08 12:07:24.995819651 +0000
+@@ -23,4 +23,10 @@
+   touch /var/run/mongodb.pid
+   chown $DAEMONUSER /var/run/mongodb.pid
++ if test -f /sys/kernel/mm/transparent_hugepage/enabled; then
++   echo never > /sys/kernel/mm/transparent_hugepage/enabled
++ fi
++ if test -f /sys/kernel/mm/transparent_hugepage/defrag; then
++   echo never > /sys/kernel/mm/transparent_hugepage/defrag
++ fi
+ end script
+
+```
+Now  restart service `` service mongod restart `` and test login with mongo shell `` mongo``   
+Now you don't see any warnings  
+
+Ok, so now we need enable auth and set failIndexKeyTooLong as false it's requirements for parse-server.
+
+
+vim /etc/mongod.conf
+
+
