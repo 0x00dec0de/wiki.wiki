@@ -1,4 +1,4 @@
-## Setup and configure the parse-server. 
+## Setup and configure the parse-server (DRAFT) 
 
 Before starting you need have a running clean installation VPS.  
 You can make this using the services providers like:  
@@ -158,5 +158,104 @@ Example:
 > db.getSiblingDB('admin').runCommand( { getParameter: 1, failIndexKeyTooLong: false } )
 { "failIndexKeyTooLong" : false, "ok" : 1 }
 ```
+#### Setup Node.js 
+Got to [node site](https://nodejs.org/en/download/package-manager/)   
+Setup node repositories and install node 
+```
+curl -sL https://deb.nodesource.com/setup_4.x | sudo -E bash -
+apt-get install -y nodejs
+apt-get install -y build-essential
+apt-get install libkrb5-dev
+``` 
+Now we need create new project.
+```
+mkdir localParseServer
+cd localParseServer 
+npm init
+```
+``cat package.json`` 
+```
+{
+  "name": "local_parse_server",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "~4.2.x",
+    "kerberos": "~0.0.x",
+    "parse": "~1.6.12",
+    "parse-server": "~2.0"
+  }
+}
+```
+
+and run ``npm install``
+
+Create index file 
+``touch index.js ``
+
+```
+var express = require('express');
+var ParseServer = require('parse-server').ParseServer;
+
+var app = express();
+var api = new ParseServer({
+  databaseURI: 'mongodb://your.mongo.uri',
+  cloud: './cloud/main.js',
+  appId: 'myAppId',
+  fileKey: 'myFileKey',
+  masterKey: 'mySecretMasterKey',
+  clientKey: 'myClientKey',
+  restAPIKey: 'myRESTAPIKey',
+  javascriptKey: 'myJavascriptKey',
+  dotNetKey: 'myDotNetKey',
+});
+
+// Serve the Parse API at /parse URL prefix
+app.use('/parse', api);
+
+var port = 1337;
+app.listen(port, function() {
+  console.log('parse-server-example running on port ' + port + '.');
+});
+```
+Change the next settings: 
+```
+var api = new ParseServer({
+  
+  // Connection string URI for your MongoDB.
+  databaseURI: 'mongodb://your.mongo.uri',
+  
+  // Path to your app’s Cloud Code
+  cloud: './cloud/main.js',
+  
+  // A unique identifier for your app.
+  appId: 'myAppId',
+  
+  // A key that specifies a prefix used for file storage. (only necessary for old files in s3 clarify this)
+  fileKey: 'myFileKey',
+  
+  // A key that overrides all permissions. Keep this secret.
+  masterKey: 'mySecretMasterKey',
+  
+  // The client key for your app.
+  clientKey: 'myClientKey',
+  
+  // The REST API key for your app.
+  restAPIKey: 'myRESTAPIKey',
+  
+   // The JavaScript key for your app.
+  javascriptKey: 'myJavascriptKey',
+  
+  // The .NET key for your app.
+  //dotNetKey: 'myDotNetKey',
+});
+```
+ 
 
 
