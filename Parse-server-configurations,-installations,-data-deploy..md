@@ -24,6 +24,23 @@ apt-get update
 apt-get install -y mongodb-org
 ```
 Ok after instalation we will be configure mongo.
+
+WARNING: Don't do that! If you've had not clean installation of mongodb! It's important! You may delete a production data!
+ 
+Before we start working with enysing on this server, we need reset mongodb and set "directoryPerDB: true" parameters. 
+
+```
+cat /etc/mongod.conf | grep dbPath
+cp -rf /var/lib/mongodb{,_orig}
+rm -rf /var/lib/mongodb/* 
+service mongod start
+mongo
+```
+Mongodb shell
+```
+rs.initiate()
+```
+
 After login to mongo console you see:
 ``
 mongo
@@ -84,8 +101,62 @@ Now  restart service `` service mongod restart `` and test login with mongo shel
 Now you don't see any warnings  
 
 Ok, so now we need enable auth and set failIndexKeyTooLong as false it's requirements for parse-server.
-
-
+```
 vim /etc/mongod.conf
+```
+Diff of all changelog
+```
+--- /etc/mongod.conf.bk	2016-02-08 12:28:29.103693635 +0000
++++ /etc/mongod.conf	2016-02-08 12:56:32.769225563 +0000
+@@ -6,6 +6,7 @@
+ # Where and how to store data.
+ storage:
+   dbPath: /var/lib/mongodb
++  directoryPerDB: true
+   journal:
+     enabled: true
+ #  engine:
+@@ -15,6 +16,7 @@
+ # where to write logging data.
+ systemLog:
+   destination: file
++  timeStampFormat: iso8601-utc
+   logAppend: true
+   path: /var/log/mongodb/mongod.log
+ 
+@@ -26,7 +28,8 @@
+ 
+ #processManagement:
+ 
+-#security:
++security:
++  authorization: enabled
+ #operationProfiling:
+ 
+ #replication:
+@@ -38,3 +41,7 @@
+ #auditLog:
+ 
+ #snmp:
++
++setParameter:
++  failIndexKeyTooLong: false
++
+
+```
+Now restart mongodb and check settings 
+
+```
+service mongod restart 
+mongo
+```
+Example: 
+```
+> use admin
+> db.auth("USER","PASSWORD")
+1
+> db.getSiblingDB('admin').runCommand( { getParameter: 1, failIndexKeyTooLong: false } )
+{ "failIndexKeyTooLong" : false, "ok" : 1 }
+```
 
 
