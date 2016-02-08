@@ -1,3 +1,3 @@
 # Wiki main page. 
 
-[Setup parse-server](SetupAndConfigureParseServer.md)
+[Setup and configure parse-server](parse-server_instalation.md)
