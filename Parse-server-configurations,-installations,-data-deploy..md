@@ -74,7 +74,14 @@ use admin
 ```
 And run following query, where change "USER" and "PASSWORD" on your own.  
 ```
-db.createUser({user:"USER", pwd:"PASSWORD", roles:[{role:"root", db:"admin"}]})
+db.createUser(
+  {
+    user: 'USER',
+    pwd: 'PASSWORD',
+    roles: [ { role: 'userAdminAnyDatabase', db: 'admin' } ]
+  }
+)
+
 ```
 Fix the warnings. 
 ```
@@ -159,13 +166,24 @@ Example:
 { "failIndexKeyTooLong" : false, "ok" : 1 }
 ```
 #### Setup Node.js 
-Got to [node site](https://nodejs.org/en/download/package-manager/)   
-Setup node repositories and install node 
+
 ```
-curl -sL https://deb.nodesource.com/setup_4.x | sudo -E bash -
-apt-get install -y nodejs
 apt-get install -y build-essential
 apt-get install libkrb5-dev
+curl -o- https://raw.githubusercontent.com/creationix/nvm/v0.30.2/install.sh | bash
+ 
+# Restart your terminal or run
+source ~/.profile
+  
+# Install the NodeJS version needed
+nvm install 4.1
+ 
+# Select the right version
+nvm use 4.1
+  
+# update npm
+npm install npm -g
+
 ``` 
 Now we need create new project.
 ```
